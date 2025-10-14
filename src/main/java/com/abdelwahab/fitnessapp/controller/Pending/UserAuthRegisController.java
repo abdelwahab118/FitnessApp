@@ -1,4 +1,4 @@
-package com.abdelwahab.fitnessapp.controller;
+package com.abdelwahab.fitnessapp.controller.Pending;
 
 import com.abdelwahab.fitnessapp.models.userModels.AuthResponse;
 import com.abdelwahab.fitnessapp.services.userServices.UserServiceInterface;

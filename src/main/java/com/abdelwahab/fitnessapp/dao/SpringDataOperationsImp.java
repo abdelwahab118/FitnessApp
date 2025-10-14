@@ -4,7 +4,6 @@ import com.abdelwahab.fitnessapp.exceptions.DataOperationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
@@ -57,13 +56,13 @@ public class SpringDataOperationsImp implements SpringDataOperations {
     }
 
     @Override
-    public Map<String, Object> executeProcedure(String procedureName, MapSqlParameterSource parameterSource) {
+    public Map<String, Object> executeProcedure(String procedureName, SqlParameterSource parameterSource) {
         try {
             SimpleJdbcCall simpleJdbcCall = new SimpleJdbcCall(namedParameterJdbcTemplate.getJdbcTemplate())
                     .withProcedureName(procedureName);
             return simpleJdbcCall.execute(parameterSource);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new DataOperationException("Failed To Execute Procedure: " + procedureName, e);
         }
     }
 }

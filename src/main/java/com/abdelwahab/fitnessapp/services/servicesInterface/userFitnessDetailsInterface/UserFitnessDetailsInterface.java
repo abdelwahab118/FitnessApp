@@ -5,9 +5,12 @@ import com.abdelwahab.fitnessapp.models.userFitnessDetailsModels.UserFitnessDeta
 import java.util.UUID;
 
 public interface UserFitnessDetailsInterface {
-    UserFitnessDetailsModel addUserFitnessDetails(UserFitnessDetailsModel userFitnessDetailsModel);
-    UserFitnessDetailsModel updateUserFitnessDetails(UserFitnessDetailsModel userFitnessDetailsModel);
+    int addUserFitnessDetails(UserFitnessDetailsModel userFitnessDetailsModel);
+
+    int updateUserFitnessDetails(UserFitnessDetailsModel userFitnessDetailsModel);
+
     UserFitnessDetailsModel getUserFitnessDetails(UUID userFitnessDetailsID);
-    void deleteUserFitnessDetails(UUID userFitnessDetailsID);
+
+    int deleteUserFitnessDetails(UUID userFitnessDetailsID);
 
 }

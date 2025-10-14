@@ -1,5 +1,6 @@
-package com.abdelwahab.fitnessapp.models.userFitnessDetailsModels;
+package com.abdelwahab.fitnessapp.models.userFitnessDetailsModels.requestAndResponse;
 
+import com.abdelwahab.fitnessapp.models.userFitnessDetailsModels.Gender;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;

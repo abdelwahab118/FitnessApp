@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class SleepCrudImp implements SleepDataCrudInterface {
@@ -51,7 +52,7 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
-    public int updateSleepData(int sleepID, SleepDataModel sleepData) {
+    public int updateSleepData(SleepDataModel sleepData) {
         try {
             Objects.requireNonNull(sleepData, "Sleep Data are missing");
             if (sleepID <= 0) {
@@ -70,9 +71,9 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
-    public int deleteSleepData(int sleepID) {
-        if (sleepID <= 0) {
-            throw new SleepDataException("Invalid Sleep ID");
+    public int deleteSleepData(UUID sleepID, UUID userID) {
+        if (sleepID == null || userID == null) {
+            throw new SleepDataException("Invalid Sleep ID or User ID");
         }
         try {
             String sleepDataDeleteCommand = "DELETE FROM sleep_data WHERE sleep_id = :sleep_id";
@@ -85,14 +86,15 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
-    public SleepDataModel getSleepData(int sleepID) {
+    public SleepDataModel getSleepData(UUID sleepID, UUID userID) {
         try {
-            if (sleepID <= 0) {
-                throw new SleepDataException("Invalid Sleep ID");
+            if (sleepID == null || userID == null) {
+                throw new SleepDataException("Invalid Sleep ID or User ID");
             }
-            String sleepDataSelectCommand = "SELECT * FROM sleep_data WHERE sleep_id = :sleep_id";
+            String sleepDataSelectCommand = "SELECT * FROM sleep_data WHERE sleep_id = :sleep_id and user_id = :user_id";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("sleep_id", sleepID);
+                    .addValue("sleep_id", sleepID)
+                    .addValue("user_id", userID);
             List<SleepDataModel> userSleepData = dataOperations.queryData(sleepDataSelectCommand, parameterSource, SleepDataModel.class);
             return userSleepData.stream().findFirst().orElse(null);
         } catch (Exception e) {

@@ -14,5 +14,5 @@ public interface SpringDataOperations {
 
     <T> Optional<T> querySingle(String query, SqlParameterSource parameterSource, Class<T> type);
 
-    Map<String, Object> executeProcedure(String procedureName, MapSqlParameterSource parameterSource);
+    Map<String, Object> executeProcedure(String procedureName, SqlParameterSource parameterSource);
 }

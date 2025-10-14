@@ -1,6 +1,6 @@
 package com.abdelwahab.fitnessapp.controller;
 
-import com.abdelwahab.fitnessapp.models.*;
+import com.abdelwahab.fitnessapp.models.GlobalResponseModel;
 import com.abdelwahab.fitnessapp.models.stepsModels.StepCountsSummaryModel;
 import com.abdelwahab.fitnessapp.models.stepsModels.StepsActivityModel;
 import com.abdelwahab.fitnessapp.models.stepsModels.StepsDateTarget;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class StepsController {
     private final UserStepsSummaryInterface userStepsSummary;
     private final StepsActivityInterface stepsActivity;
+    private final String userHeaderName = "userData";
 
     @Autowired
     public StepsController(UserStepsSummaryInterface userStepsSummary, StepsActivityInterface stepsActivity) {
@@ -29,7 +30,7 @@ public class StepsController {
 
     @PostMapping("/AddSteps")
     public ResponseEntity<GlobalResponseModel> addUserSteps(@Validated @RequestBody StepsRequestModel stepsActivityModel, HttpServletRequest request) {
-        User userDataModel = (User) request.getAttribute("userData");
+        User userDataModel = (User) request.getAttribute(userHeaderName);
         if (userDataModel == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new GlobalResponseModel(401, "Invalid User Data", null));
@@ -51,9 +52,9 @@ public class StepsController {
         }
     }
 
-    @GetMapping("/DailyStepsSummary/{Duration}")
-    public ResponseEntity<GlobalResponseModel> getUserDailySteps(HttpServletRequest request, @PathVariable("Duration") StepsDateTarget duration) {
-        User userDataModel = (User) request.getAttribute("userData");
+    @GetMapping("/DailyStepsSummary")
+    public ResponseEntity<GlobalResponseModel> getUserDailySteps(HttpServletRequest request, @RequestParam("Duration") StepsDateTarget duration) {
+        User userDataModel = (User) request.getAttribute(userHeaderName);
         if (userDataModel == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new GlobalResponseModel(401, "Failed To Retrieve Daily Steps Data", null));

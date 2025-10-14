@@ -15,7 +15,6 @@ public class UserRegistrationListener {
         this.mailService = mailService;
     }
 
-    @Async
     @EventListener
     public void handleRegistration(onUserRegistrationEvent event) {
         User userData = event.getUser();

@@ -5,6 +5,8 @@ import com.abdelwahab.fitnessapp.exceptions.SleepDataException;
 import com.abdelwahab.fitnessapp.models.sleepModels.SmartAlarmModel;
 import com.abdelwahab.fitnessapp.services.servicesInterface.sleepInterfaces.SmartAlarmInterface;
 import com.abdelwahab.fitnessapp.util.XMLDataConversion;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
@@ -17,9 +19,12 @@ import java.util.Objects;
 public class SmartAlarmImp implements SmartAlarmInterface {
 
     private final SpringDataOperations springDataOperations;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public SmartAlarmImp(SpringDataOperations springDataOperations) {
+    @Autowired
+    public SmartAlarmImp(SpringDataOperations springDataOperations, ApplicationEventPublisher eventPublisher) {
         this.springDataOperations = springDataOperations;
+        this.eventPublisher = eventPublisher;
     }
 
 
@@ -54,6 +59,7 @@ public class SmartAlarmImp implements SmartAlarmInterface {
             if (affectedRows < 1) {
                 throw new SleepDataException("No rows affected. Failed to add smart alarm for user ID: " + smartAlarm.getUserID());
             } else {
+                eventPublisher.publishEvent(smartAlarm);
                 return affectedRows;
             }
 
