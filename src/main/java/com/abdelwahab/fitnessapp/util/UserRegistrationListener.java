@@ -3,7 +3,6 @@ package com.abdelwahab.fitnessapp.util;
 import com.abdelwahab.fitnessapp.models.userModels.User;
 import com.abdelwahab.fitnessapp.services.servicesInterface.genericInterfaces.SendMail;
 import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
 
 import java.util.List;
 

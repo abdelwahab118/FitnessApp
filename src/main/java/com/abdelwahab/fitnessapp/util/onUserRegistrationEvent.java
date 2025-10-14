@@ -2,7 +2,9 @@ package com.abdelwahab.fitnessapp.util;
 
 import com.abdelwahab.fitnessapp.models.userModels.User;
 import org.springframework.context.ApplicationEvent;
+import org.springframework.stereotype.Component;
 
+@Component
 public class onUserRegistrationEvent extends ApplicationEvent {
     private final User user;
 

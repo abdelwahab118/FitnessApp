@@ -1,10 +1,17 @@
 package com.abdelwahab.fitnessapp.models.stepsModels;
 
+import org.springframework.data.relational.core.mapping.Column;
+
 import java.util.UUID;
 
 public class StepsActivityModel {
+    @Column("user_id")
     private UUID userID;
+    
+    @Column("activity_type")
     private ActivityType activityType;
+    
+    @Column("steps")
     private int steps;
 
     public StepsActivityModel() {

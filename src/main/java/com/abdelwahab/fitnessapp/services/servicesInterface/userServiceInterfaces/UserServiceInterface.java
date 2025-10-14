@@ -1,4 +1,4 @@
-package com.abdelwahab.fitnessapp.services.userServices;
+package com.abdelwahab.fitnessapp.services.servicesInterface.userServiceInterfaces;
 
 import com.abdelwahab.fitnessapp.models.userModels.User;
 
@@ -16,5 +16,5 @@ public interface UserServiceInterface {
 
     Optional<User> findById(UUID id);
 
-    Optional<String> getPasswordByUserName(String userName);
+    public boolean isValidCredentials(String userName, String inputPassword);
 }

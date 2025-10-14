@@ -57,12 +57,12 @@ public class StepsController {
         User userDataModel = (User) request.getAttribute(userHeaderName);
         if (userDataModel == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new GlobalResponseModel(401, "Failed To Retrieve Daily Steps Data", null));
+                    .body(new GlobalResponseModel(401, "Invalid User Data", null));
         }
         try {
-            StepCountsSummaryModel stepsDailySummary = userStepsSummary.getUserStepsSummary(userDataModel.getUserID(), StepsDateTarget.valueOf(duration.toString()));
+            StepCountsSummaryModel stepsDailySummary = userStepsSummary.getUserStepsSummary(userDataModel.getUserID(), duration);
             if (stepsDailySummary == null) {
-                GlobalResponseModel responseModel = new GlobalResponseModel(404, "Failed To Retrieve Data", null);
+                GlobalResponseModel responseModel = new GlobalResponseModel(404, "No Steps Data Found", null);
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseModel);
             }
             GlobalResponseModel responseModel = new GlobalResponseModel(200, "Daily Steps Data Retrieved Successfully", stepsDailySummary);

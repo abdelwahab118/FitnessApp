@@ -1,12 +1,14 @@
 package com.abdelwahab.fitnessapp.services.serviceImp.sleepImp;
 
 import com.abdelwahab.fitnessapp.dao.SpringDataOperations;
+import com.abdelwahab.fitnessapp.exceptions.DataOperationException;
 import com.abdelwahab.fitnessapp.exceptions.SleepDataException;
 import com.abdelwahab.fitnessapp.models.sleepModels.SleepDataModel;
 import com.abdelwahab.fitnessapp.services.servicesInterface.sleepInterfaces.SleepDataCrudInterface;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,7 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
+    @Transactional(rollbackFor = DataOperationException.class)
     public int addSleepData(SleepDataModel sleepData) {
         Objects.requireNonNull(sleepData, "Sleep Data are missing");
         try {
@@ -52,15 +55,12 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
+    @Transactional(rollbackFor = DataOperationException.class)
     public int updateSleepData(SleepDataModel sleepData) {
         try {
             Objects.requireNonNull(sleepData, "Sleep Data are missing");
-            if (sleepID <= 0) {
-                throw new SleepDataException("Invalid Sleep ID");
-            }
             String sleepDataUpdateCommand = "UPDATE sleep_data SET sleep_quality = :sleep_quality, sleep_from = :sleep_from, sleep_to = :sleep_to WHERE sleep_id = :sleep_id";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("sleep_id", sleepID)
                     .addValue("sleep_quality", sleepData.getSleepQuality().toString())
                     .addValue("sleep_from", sleepData.getSleepFrom())
                     .addValue("sleep_to", sleepData.getSleepTo());
@@ -71,6 +71,7 @@ public class SleepCrudImp implements SleepDataCrudInterface {
     }
 
     @Override
+    @Transactional(rollbackFor = DataOperationException.class)
     public int deleteSleepData(UUID sleepID, UUID userID) {
         if (sleepID == null || userID == null) {
             throw new SleepDataException("Invalid Sleep ID or User ID");

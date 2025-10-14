@@ -1,13 +1,22 @@
 package com.abdelwahab.fitnessapp.models.sleepModels;
 
+import org.springframework.data.relational.core.mapping.Column;
+
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
 public class UpdateSmartAlarm {
+    @Column("user_id")
     private UUID userID;
+    
+    @Column("smart_alarm_id")
     private int smartAlarmID;
+    
+    @Column("alarm_days")
     private List<String> alarmDays;
+    
+    @Column("alarm_time")
     private LocalTime alarmTime;
 
     public UpdateSmartAlarm(UUID userID, int smartAlarmID, List<String> alarmDays, LocalTime alarmTime) {

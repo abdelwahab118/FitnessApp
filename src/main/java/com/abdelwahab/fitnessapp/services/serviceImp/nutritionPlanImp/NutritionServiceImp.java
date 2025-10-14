@@ -56,7 +56,6 @@ public class NutritionServiceImp implements NutritionPlanInterface {
             String addNutritionGoalStatement =
                     "INSERT INTO My_Fitness_Nutrition (" +
                             "user_id, " +
-                            "nutrition_plan_id, " +
                             "daily_calories, " +
                             "daily_carbs, " +
                             "daily_fats, " +
@@ -65,7 +64,6 @@ public class NutritionServiceImp implements NutritionPlanInterface {
                             "plan_end_date" +
                             ") VALUES (" +
                             ":user_id, " +
-                            ":nutrition_Plan_id, " +
                             ":daily_calories, " +
                             ":daily_carbs, " +
                             ":daily_fats, " +
@@ -172,7 +170,7 @@ public class NutritionServiceImp implements NutritionPlanInterface {
                             "fats = :fats, " +
                             "protein = :protein, " +
                             "quantity = :quantity, " +
-                            "meal_type = :meal_type, " +
+                            "meal_type = :meal_type " +
                             "WHERE user_id = :user_id AND nutrition_plan_id = :nutrition_plan_id";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
                     .addValue("user_id", userFoodAtDateModel.getUserID())
@@ -209,8 +207,7 @@ public class NutritionServiceImp implements NutritionPlanInterface {
                             "fats, " +
                             "protein, " +
                             "quantity, " +
-                            "meal_type, " +
-                            "components" +
+                            "meal_type" +
                             ") VALUES (" +
                             ":user_id, " +
                             ":nutrition_plan_id, " +
@@ -222,8 +219,7 @@ public class NutritionServiceImp implements NutritionPlanInterface {
                             ":fats, " +
                             ":protein, " +
                             ":quantity, " +
-                            ":meal_type, " +
-                            ":components" +
+                            ":meal_type" +
                             ")";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
                     .addValue("user_id", userFoodAtDateModel.getUserID())

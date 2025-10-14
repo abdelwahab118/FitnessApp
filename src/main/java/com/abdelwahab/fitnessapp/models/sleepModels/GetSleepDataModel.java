@@ -1,12 +1,21 @@
 package com.abdelwahab.fitnessapp.models.sleepModels;
 
+import org.springframework.data.relational.core.mapping.Column;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class GetSleepDataModel {
+    @Column("sleep_id")
     private int sleepID;
+    
+    @Column("user_id")
     private UUID userID;
+    
+    @Column("sleep_date")
     private LocalDateTime sleepDate;
+    
+    @Column("sleep_hours")
     private int sleepHours;
     private int sleepMinutes;
     private int sleepSeconds;

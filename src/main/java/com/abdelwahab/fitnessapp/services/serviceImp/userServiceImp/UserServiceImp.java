@@ -1,36 +1,44 @@
-package com.abdelwahab.fitnessapp.services.userServices;
+package com.abdelwahab.fitnessapp.services.serviceImp.userServiceImp;
 
 import com.abdelwahab.fitnessapp.dao.SpringDataOperations;
+import com.abdelwahab.fitnessapp.exceptions.DataOperationException;
 import com.abdelwahab.fitnessapp.models.userModels.User;
+import com.abdelwahab.fitnessapp.services.servicesInterface.userServiceInterfaces.UserServiceInterface;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class UserServiceImp implements UserServiceInterface {
     private final SpringDataOperations springDataOperations;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImp(SpringDataOperations springDataOperations) {
+    public UserServiceImp(SpringDataOperations springDataOperations, PasswordEncoder passwordEncoder) {
         this.springDataOperations = springDataOperations;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
+    @Transactional(rollbackFor = DataOperationException.class)
     public void registerUser(User user, String encodedPassword) {
         try {
-            String sqlInsertUser = "INSERT INTO users(user_name, password, email, user_role) VALUES (:user_name, :password, :email, :user_role)";
+            String sqlInsertUser = "INSERT INTO users(user_name, password, email) VALUES (:user_name, :password, :email)";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
                     .addValue("user_name", user.getUserName())
                     .addValue("email", user.getEmail())
-                    .addValue("password", encodedPassword)
-                    .addValue("user_role", user.getUserRole() == null ? "USER" : user.getUserRole());
+                    .addValue("password", encodedPassword);
             int affectedRows = springDataOperations.executeCommand(sqlInsertUser, parameterSource);
+            if (affectedRows < 1) {
+                throw new RuntimeException("Failed to register user");
+            }
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to register user", e);
         }
     }
 
@@ -41,8 +49,7 @@ public class UserServiceImp implements UserServiceInterface {
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
                     .addValue("user_name", emailOrUsername)
                     .addValue("email", emailOrUsername);
-            List<User> userList = springDataOperations.queryData(sqlGetUserByEmailOrUsername, parameterSource, User.class);
-            return userList.stream().findFirst();
+            return springDataOperations.querySingle(sqlGetUserByEmailOrUsername, parameterSource, User.class);
         } catch (Exception e) {
             return Optional.empty();
         }
@@ -51,11 +58,11 @@ public class UserServiceImp implements UserServiceInterface {
     @Override
     public boolean isUsernameExist(String Username) {
         try {
-            String sql = "SELECT COUNT(*) FROM users WHERE username = :username";
+            String sql = "SELECT COUNT(*) FROM users WHERE user_name = :user_name";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("username", Username);
-            List<Integer> result = springDataOperations.queryData(sql, parameterSource, Integer.class);
-            return result.get(0) > 0;
+                    .addValue("user_name", Username);
+            Optional<Integer> result = springDataOperations.querySingle(sql, parameterSource, Integer.class);
+            return result.orElse(0) > 0;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -67,8 +74,8 @@ public class UserServiceImp implements UserServiceInterface {
             String sql = "SELECT COUNT(*) FROM users WHERE email = :email";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
                     .addValue("email", email);
-            List<Integer> result = springDataOperations.queryData(sql, parameterSource, Integer.class);
-            return result.get(0) > 0;
+            Optional<Integer> result = springDataOperations.querySingle(sql, parameterSource, Integer.class);
+            return result.orElse(0) > 0;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -77,26 +84,28 @@ public class UserServiceImp implements UserServiceInterface {
     @Override
     public Optional<User> findById(UUID id) {
         try {
-            String sql = "SELECT * FROM users WHERE id = :id";
+            String sql = "SELECT * FROM users WHERE user_id = :user_id";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("id", id);
-            List<User> userList = springDataOperations.queryData(sql, parameterSource, User.class);
-            return userList.stream().findFirst();
+                    .addValue("user_id", id);
+            return springDataOperations.querySingle(sql, parameterSource, User.class);
         } catch (Exception e) {
             return Optional.empty();
         }
     }
 
     @Override
-    public Optional<String> getPasswordByUserName(String userName) {
+    public boolean isValidCredentials(String userName, String inputPassword) {
         try {
-            String sql = "SELECT password FROM users WHERE user_name = :user_name";
+            String sql = "SELECT password FROM users WHERE user_name = :user_name OR email = :email";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("user_name", userName);
-            List<String> result = springDataOperations.queryData(sql, parameterSource, String.class);
-            return result.stream().findFirst();
-        }
-        catch (Exception e) {
+                    .addValue("user_name", userName)
+                    .addValue("email", userName);
+            Optional<String> password = springDataOperations.querySingle(sql, parameterSource, String.class);
+            if (password.isEmpty()) {
+                return false;
+            }
+            return passwordEncoder.matches(inputPassword, password.get());
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

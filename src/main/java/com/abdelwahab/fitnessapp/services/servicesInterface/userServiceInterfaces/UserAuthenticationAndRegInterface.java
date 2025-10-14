@@ -1,4 +1,4 @@
-package com.abdelwahab.fitnessapp.services.userServices;
+package com.abdelwahab.fitnessapp.services.servicesInterface.userServiceInterfaces;
 
 
 import com.abdelwahab.fitnessapp.models.userModels.AuthResponse;

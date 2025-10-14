@@ -3,6 +3,7 @@ package com.abdelwahab.fitnessapp.models.userFitnessDetailsModels;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.relational.core.mapping.Column;
 
 import java.util.UUID;
 
@@ -10,11 +11,22 @@ public class UserFitnessDetailsModel {
     @NotBlank
     @NotEmpty
     @NotNull
+    @Column("user_id")
     private UUID userID;
+    
+    @Column("height")
     private double height;
+    
+    @Column("weight")
     private double weight;
+    
+    @Column("target_weight")
     private double targetWeight;
+    
+    @Column("age")
     private byte age;
+    
+    @Column("gender")
     private Gender gender;
 
     public UserFitnessDetailsModel() {

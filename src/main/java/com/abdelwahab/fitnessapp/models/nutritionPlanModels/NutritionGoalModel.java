@@ -12,13 +12,14 @@ public class NutritionGoalModel {
     private double dailyCalories;
     @Column("daily_carbs")
     private double dailyCarbs;
-    @Column("fats")
+    @Column("daily_fats")
     private double fatsGrams;
-    @Column("protein")
+    @Column("daily_proteins")
     private double proteinGrams;
-    @Column("start_date")
+    @Column("plan_start_date")
     private LocalDate startDate;
-    @Column("end_date")
+    
+    @Column("plan_end_date")
     private LocalDate endDate;
 
     public NutritionGoalModel() {

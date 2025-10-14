@@ -1,24 +1,45 @@
 package com.abdelwahab.fitnessapp.models.nutritionPlanModels;
 
-import java.util.List;
+import org.springframework.data.relational.core.mapping.Column;
+
 import java.util.UUID;
 
 public class UserFoodDataModel {
+    @Column("user_id")
     private UUID userID;
+    
+    @Column("nutrition_plan_id")
     private UUID nutritionPlanID;
+    
+    @Column("food_id")
     private UUID foodID;
+    
+    @Column("food_name")
     private String foodName;
+    
+    @Column("serving_size")
     private double servingSize;
+    
+    @Column("calories")
     private double calories;
+    
+    @Column("carbs")
     private double carbs;
+    
+    @Column("fats")
     private double fats;
+    
+    @Column("protein")
     private double protein;
+    
+    @Column("quantity")
     private int quantity;
+    
+    @Column("meal_type")
     private MealType mealType;
 
     public UserFoodDataModel() {
     }
-
 
     public UserFoodDataModel(UUID userID, UUID nutritionPlanID, UUID foodID, String foodName, double servingSize, double calories, double carbs, double fats, double protein, int quantity, MealType mealType) {
         this.userID = userID;
@@ -121,5 +142,4 @@ public class UserFoodDataModel {
     public void setMealType(MealType mealType) {
         this.mealType = mealType;
     }
-
 }

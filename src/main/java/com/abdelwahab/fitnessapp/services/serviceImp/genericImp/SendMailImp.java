@@ -1,5 +1,6 @@
 package com.abdelwahab.fitnessapp.services.serviceImp.genericImp;
 
+import com.abdelwahab.fitnessapp.exceptions.SendMailException;
 import com.abdelwahab.fitnessapp.services.servicesInterface.genericInterfaces.SendMail;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ public class SendMailImp implements SendMail {
             message.setText(body, isHtmlBodyType);
             javaMailSender.send(messageHelper);
         } catch (Exception e) {
-            throw new RuntimeException("Failed To Send Mail", e);
+            throw new SendMailException("Failed To Send Mail due to: " + e.getMessage(), e);
         }
     }
 }

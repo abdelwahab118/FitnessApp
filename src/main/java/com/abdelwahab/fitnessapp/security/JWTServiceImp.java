@@ -31,7 +31,6 @@ public class JWTServiceImp implements JWTServiceInterface {
             claims.put("userId", user.getUserID());
             claims.put("userName", user.getUserName());
             claims.put("email", user.getEmail());
-            claims.put("userRole", user.getUserRole());
             return Jwts.builder().setSubject(String.valueOf(user.getUserID()))
                     .setClaims(claims)
                     .setIssuedAt(java.util.Date.from(java.time.Instant.now()))
@@ -47,23 +46,23 @@ public class JWTServiceImp implements JWTServiceInterface {
     public User parseToken(String token) {
         Claims claims = Jwts.parserBuilder().setSigningKey(getKey()).build()
                 .parseClaimsJws(token).getBody();
-
-        UUID userId = (claims.get("userId") instanceof UUID) ? (UUID) claims.get("userId")
-                : ((UUID) claims.get("userId"));
-
+        String userIdString = claims.get("userId", String.class);
+        UUID userId = UUID.fromString(userIdString);
         return new User(
                 userId,
-                (String) claims.get("username"),
-                (String) claims.get("email"),
-                (String) claims.get("name"),
-                (String) claims.get("role")
+                (String) claims.get("userName"),
+                null,
+                (String) claims.get("email")
         );
     }
 
     @Override
     public boolean validateToken(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(getKey()).build().parseClaimsJws(token);
+            Jwts.parserBuilder()
+                    .setSigningKey(getKey())
+                    .build()
+                    .parseClaimsJws(token);
             return true;
         } catch (Exception e) {
             return false;

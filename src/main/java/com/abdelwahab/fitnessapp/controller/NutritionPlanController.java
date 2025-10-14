@@ -83,9 +83,9 @@ public class NutritionPlanController {
             NutritionGoalModel nutritionData = RequestAndResponseMapper.mapToNutritionGoalModel(nutritionGoalModel, userData.getUserID());
             int nutritionGoalData = nutritionPlanInterface.updateNutritionGoal(nutritionData);
             if (nutritionGoalData == 1) {
-                return ResponseEntity.status(HttpStatus.CREATED).body(new GlobalResponseModel(201, "User Nutrition Goal Created Successfully", null));
+                return ResponseEntity.status(HttpStatus.OK).body(new GlobalResponseModel(200, "User Nutrition Goal Updated Successfully", null));
             } else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Create User Nutrition Goal", null));
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Update User Nutrition Goal", null));
             }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Update User Nutrition Goal", null));

@@ -1,19 +1,22 @@
 package com.abdelwahab.fitnessapp.services.serviceImp.sleepImp;
 
 import com.abdelwahab.fitnessapp.dao.SpringDataOperations;
+import com.abdelwahab.fitnessapp.exceptions.DataOperationException;
 import com.abdelwahab.fitnessapp.exceptions.SleepDataException;
 import com.abdelwahab.fitnessapp.models.sleepModels.SmartAlarmModel;
+import com.abdelwahab.fitnessapp.models.userModels.User;
 import com.abdelwahab.fitnessapp.services.servicesInterface.sleepInterfaces.SmartAlarmInterface;
-import com.abdelwahab.fitnessapp.util.XMLDataConversion;
+import com.abdelwahab.fitnessapp.util.OnUserAlarmCreationEvent;
+import com.abdelwahab.fitnessapp.util.ScheduledAlarmCreationEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 public class SmartAlarmImp implements SmartAlarmInterface {
@@ -29,7 +32,8 @@ public class SmartAlarmImp implements SmartAlarmInterface {
 
 
     @Override
-    public int addSmartAlarm(SmartAlarmModel smartAlarm) {
+    @Transactional(rollbackFor = DataOperationException.class)
+    public int addSmartAlarm(SmartAlarmModel smartAlarm, User userData) {
         try {
             Objects.requireNonNull(smartAlarm, "Smart Alarm Data are missing");
             String queryAlarm = "SELECT * FROM smart_alarm WHERE user_id = :user_id and alarm_time = :alarm_time";
@@ -40,12 +44,10 @@ public class SmartAlarmImp implements SmartAlarmInterface {
             if (!alarmResult.isEmpty()) {
                 throw new SleepDataException("Smart Alarm with the same time already exists for user ID: " + smartAlarm.getUserID());
             }
-            String daysXML = XMLDataConversion.convertObjectToXML(smartAlarm.getAlarmDays());
-
             String procedureName = "Smart_Alarm_Insert";
             MapSqlParameterSource parameterSourceProcedure = new MapSqlParameterSource()
                     .addValue("user_id", smartAlarm.getUserID())
-                    .addValue("Alarm_Days", daysXML)
+                    .addValue("Alarm_Days", smartAlarm.getAlarmDays())
                     .addValue("alarm_time", smartAlarm.getAlarmTime());
             Map<String, Object> procedureResult = springDataOperations.executeProcedure(procedureName, parameterSourceProcedure);
             if (!procedureResult.containsKey("Affected_Rows")) {
@@ -59,7 +61,7 @@ public class SmartAlarmImp implements SmartAlarmInterface {
             if (affectedRows < 1) {
                 throw new SleepDataException("No rows affected. Failed to add smart alarm for user ID: " + smartAlarm.getUserID());
             } else {
-                eventPublisher.publishEvent(smartAlarm);
+                eventPublisher.publishEvent(new OnUserAlarmCreationEvent(this, smartAlarm, userData));
                 return affectedRows;
             }
 
@@ -69,10 +71,11 @@ public class SmartAlarmImp implements SmartAlarmInterface {
     }
 
     @Override
-    public int updateSmartAlarm(int smartAlarmID, SmartAlarmModel smartAlarm) {
+    @Transactional(rollbackFor = DataOperationException.class)
+    public int updateSmartAlarm(UUID smartAlarmID, SmartAlarmModel smartAlarm) {
         try {
-            if (smartAlarmID <= 0) {
-                throw new SleepDataException("Invalid Smart Alarm ID");
+            if (smartAlarmID == null || smartAlarm == null) {
+                throw new SleepDataException("Invalid Smart Alarm ID or Smart Alarm Data");
             }
             Objects.requireNonNull(smartAlarm, "Smart Alarm Data are missing");
             String queryAlarm = "SELECT count(*) FROM smart_alarm WHERE user_id = :user_id smart_alarm_id = :smart_alarm_id";
@@ -83,10 +86,9 @@ public class SmartAlarmImp implements SmartAlarmInterface {
             if (alarmResult.isEmpty() || alarmResult.getFirst() < 1) {
                 throw new SleepDataException("No Smart Alarm with the Following Id Exists");
             }
-            String daysXML = XMLDataConversion.convertObjectToXML(smartAlarm.getAlarmDays());
             String updateSmartAlarmQuery = "UPDATE smart_alarm SET alarm_days = :alarm_days, alarm_time = :alarm_time WHERE smart_alarm_id = :smart_alarm_id";
             MapSqlParameterSource parameterSource = new MapSqlParameterSource()
-                    .addValue("alarm_days", daysXML)
+                    .addValue("alarm_days", smartAlarm.getAlarmDays())
                     .addValue("alarm_time", smartAlarm.getAlarmTime())
                     .addValue("smart_alarm_id", smartAlarmID);
             return springDataOperations.executeCommand(updateSmartAlarmQuery, parameterSource);
@@ -96,22 +98,79 @@ public class SmartAlarmImp implements SmartAlarmInterface {
     }
 
     @Override
-    public int deleteSmartAlarm(int smartAlarmID) {
-        return 0;
+    @Transactional(rollbackFor = DataOperationException.class)
+    public int deleteSmartAlarm(UUID smartAlarmID, UUID userID) {
+        try {
+            if (smartAlarmID == null || userID == null) {
+                throw new SleepDataException("Invalid Smart Alarm ID or User ID");
+            }
+            String deleteAlarmStatement = "DELETE FROM smart_alarm WHERE smart_alarm_id = :smart_alarm_id AND user_id = :user_id";
+            MapSqlParameterSource parameterSource = new MapSqlParameterSource()
+                    .addValue("smart_alarm_id", smartAlarmID)
+                    .addValue("user_id", userID);
+            return springDataOperations.executeCommand(deleteAlarmStatement, parameterSource);
+        } catch (Exception e) {
+            throw new SleepDataException("An Error Occurred While Deleting Smart Alarm", e);
+        }
+
     }
 
     @Override
-    public void disableSmartAlarm() {
-
+    public Optional<SmartAlarmModel> getSmartAlarm(UUID smartAlarmID, UUID userID) {
+        try {
+            String getAlarmDataQuery = "SELECT * FROM Table(get_smart_alarm(:smart_alarm_id, :user_id))";
+            SqlParameterSource parameterSource = new MapSqlParameterSource()
+                    .addValue("smart_alarm_id", smartAlarmID)
+                    .addValue("user_id", userID);
+            return springDataOperations.querySingle(getAlarmDataQuery, parameterSource, SmartAlarmModel.class);
+        } catch (Exception e) {
+            throw new SleepDataException("An Error Occurred While Retrieving Smart Alarm", e);
+        }
     }
 
     @Override
-    public void activateAlarm() {
-
+    public List<SmartAlarmModel> getAllSmartAlarms(UUID userID) {
+        try {
+            String getAlarmDataQuery = "SELECT * FROM Table(get_all_smart_alarms(:user_id))";
+            SqlParameterSource parameterSource = new MapSqlParameterSource()
+                    .addValue("user_id", userID);
+            return springDataOperations.queryData(getAlarmDataQuery, parameterSource, SmartAlarmModel.class);
+        } catch (Exception e) {
+            throw new SleepDataException("An Error Occurred While Retrieving All Smart Alarms For User: " + userID, e);
+        }
     }
 
     @Override
+    @Scheduled(cron = "0 * * * * *")
     public void smartAlarmNotificationMail() {
+        try {
+            String getAlarmDataQuery = "SELECT * FROM Table(smart_alarm_Job(:localDateTime))";
+            SqlParameterSource parameterSource = new MapSqlParameterSource()
+                    .addValue("localDateTime", java.time.LocalDateTime.now());
+            List<SmartAlarmModel> alarmData = springDataOperations.queryData(getAlarmDataQuery, parameterSource, SmartAlarmModel.class);
+            alarmData.forEach(this::smartAlarmNotificationMail);
+        } catch (Exception e) {
+            throw new SleepDataException("An Error Occurred While Sending Smart Alarm Notification", e);
+        }
+    }
 
+    private void smartAlarmNotificationMail(SmartAlarmModel alarmData) {
+        try {
+            String getUserData = "Select * from users where user_id = :user_id";
+            SqlParameterSource parameterSource = new MapSqlParameterSource()
+                    .addValue("user_id", alarmData.getUserID());
+            Optional<User> userData = springDataOperations.querySingle(getUserData, parameterSource, User.class);
+            if (userData.isEmpty()) {
+                throw new SleepDataException("No User Data Found For User ID: " + alarmData.getUserID());
+            }
+            String mailSubject = "Smart Alarm Notification";
+            String mailBody = "Hi " + userData.get().getUserName() + ",\n\n" +
+                    "Your Smart Alarm has been triggered at " + alarmData.getAlarmTime() + " on " + alarmData.getAlarmDays() + ".\n\n" +
+                    "Regards,\n" +
+                    "Fitness App Team";
+            eventPublisher.publishEvent(new ScheduledAlarmCreationEvent(this, alarmData, userData.get()));
+        } catch (Exception e) {
+            throw new SleepDataException("An Error Occurred While Sending Smart Alarm Notification", e);
+        }
     }
 }

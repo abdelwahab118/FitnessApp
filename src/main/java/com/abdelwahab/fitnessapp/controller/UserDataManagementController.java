@@ -8,6 +8,7 @@ import com.abdelwahab.fitnessapp.models.userModels.User;
 import com.abdelwahab.fitnessapp.services.servicesInterface.userFitnessDetailsInterface.UserFitnessDetailsInterface;
 import com.abdelwahab.fitnessapp.util.RequestAndResponseMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -19,6 +20,7 @@ public class UserDataManagementController {
     private final UserFitnessDetailsInterface userFitnessDetailsInterface;
     private final String userHeaderName = "userData";
 
+    @Autowired
     public UserDataManagementController(UserFitnessDetailsInterface userFitnessDetailsInterface) {
         this.userFitnessDetailsInterface = userFitnessDetailsInterface;
     }
@@ -33,7 +35,7 @@ public class UserDataManagementController {
             }
             UserFitnessDetailsModel mappedUserFitnessData = RequestAndResponseMapper.mapToUserFitnessDetailsModel(userFitnessDetailsRequestModel, userDataModel.getUserID());
             int insertedUserData = userFitnessDetailsInterface.addUserFitnessDetails(mappedUserFitnessData);
-            if (insertedUserData > 1) {
+            if (insertedUserData >= 1) {
                 return ResponseEntity.status(HttpStatus.CREATED).body(new GlobalResponseModel(201, "User Fitness Details Created Successfully", null));
             } else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Create User Fitness Details", null));
@@ -72,10 +74,11 @@ public class UserDataManagementController {
                         .body(new GlobalResponseModel(401, "Invalid User Data", null));
             }
             int affectedRows = userFitnessDetailsInterface.deleteUserFitnessDetails(userDataModel.getUserID());
-            if (affectedRows < 1) {
+            if (affectedRows >= 1) {
+                return ResponseEntity.status(HttpStatus.OK).body(new GlobalResponseModel(200, "User Fitness Details Deleted Successfully", null));
+            } else {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Delete User Fitness Details", null));
             }
-            return ResponseEntity.status(200).body(new GlobalResponseModel(200, "User Fitness Details Deleted Successfully", null));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Delete User Fitness Details", null));
         }
@@ -94,7 +97,7 @@ public class UserDataManagementController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new GlobalResponseModel(404, "User Does Not Have Fitness Profile", null));
             }
             UserFitnessDetailsResponseModel userDataResponse = RequestAndResponseMapper.mapToUserFitnessDetailsResponseModel(userData);
-            return ResponseEntity.status(HttpStatus.OK).body(new GlobalResponseModel(200, "User Fitness Details Deleted Successfully", userDataResponse));
+            return ResponseEntity.status(HttpStatus.OK).body(new GlobalResponseModel(200, "User Fitness Details Retrieved Successfully", userDataResponse));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GlobalResponseModel(500, "Failed To Retrieve User Fitness Details", null));
         }

@@ -1,11 +1,20 @@
 package com.abdelwahab.fitnessapp.models.sleepModels;
 
+import org.springframework.data.relational.core.mapping.Column;
+
 import java.time.LocalDateTime;
 
 public class ModifySleepData {
+    @Column("sleep_id")
     private int sleepID;
+    
+    @Column("sleep_quality")
     private SleepQuality sleepQuality;
+    
+    @Column("sleep_from")
     private LocalDateTime sleepFrom;
+    
+    @Column("sleep_to")
     private LocalDateTime sleepTo;
 
     public ModifySleepData() {

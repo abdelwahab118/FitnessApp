@@ -1,8 +1,15 @@
 package com.abdelwahab.fitnessapp.models.stepsModels;
 
+import org.springframework.data.relational.core.mapping.Column;
+
 public class StepCountsSummaryModel {
+    @Column("steps")
     private int steps;
+    
+    @Column("distance")
     private double distance;
+    
+    @Column("calories")
     private double calories;
 
     public StepCountsSummaryModel(int steps, double distance, double calories) {
